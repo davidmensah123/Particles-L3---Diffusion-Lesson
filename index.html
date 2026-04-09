@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diffusion - Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f5f3ff;
+            color: #1e293b;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-action {
+            background-color: #7c3aed;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-action:hover {
+            background-color: #6d28d9;
+            transform: translateY(-2px);
+        }
+
+        .cloze-input {
+            border-bottom: 2px solid #ddd6fe;
+            background: transparent;
+            outline: none;
+            text-align: center;
+            width: 120px;
+            color: #6d28d9;
+            font-weight: 700;
+        }
+
+        .analysis-input {
+            border-bottom: 2px solid #94a3b8;
+            background: transparent;
+            outline: none;
+            padding: 2px 5px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .analysis-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .marker {
+            font-weight: 800;
+            margin-left: 8px;
+            font-size: 1.2rem;
+        }
+
+        /* Particle Animations */
+        @keyframes random-float {
+            0% { transform: translate(0, 0); }
+            33% { transform: translate(15px, -10px); }
+            66% { transform: translate(-10px, 15px); }
+            100% { transform: translate(0, 0); }
+        }
+        .particle-float { animation: random-float 4s infinite linear; }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Simulator Styles */
+        #sim-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        #sim-canvas {
+            width: 100%;
+            height: 100%;
+        }
+        #sim-divider {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: #94a3b8;
+            transition: transform 0.5s ease-in;
+            z-index: 10;
+        }
+        .sim-active #sim-divider {
+            transform: translateY(-100%);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="text-5xl md:text-6xl font-bold text-violet-900 mb-4 tracking-tight uppercase">Diffusion</h1>
+            <div class="flex flex-wrap justify-center gap-3 text-sm font-bold uppercase tracking-widest text-violet-700">
+                <span>Particles</span> • <span>Concentration</span> • <span>Random Movement</span> • <span>Gradient</span>
+            </div>
+        </header>
+
+        <!-- Learning Objectives -->
+        <div class="card bg-violet-900 text-white border-b-8 border-violet-700">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">🎯 Learning Objectives</h2>
+            <ul class="list-disc list-inside space-y-2 text-violet-100">
+                <li>Use the particle model to explain diffusion.</li>
+                <li>Describe everyday evidence for diffusion.</li>
+                <li>Investigate factors that affect the rate of diffusion.</li>
+            </ul>
+        </div>
+
+        <!-- Section 1: What is Diffusion? -->
+        <section class="card">
+            <h2 class="text-3xl font-bold text-violet-900 mb-6">1. Random Movement</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-4">
+                    <p><strong>Diffusion</strong> is the random movement of particles from a region of <strong>high concentration</strong> to a region of <strong>low concentration</strong>.</p>
+                    <div class="bg-amber-50 p-4 rounded-xl border border-amber-100 text-sm">
+                        <h4 class="font-bold text-amber-800 mb-2">Everyday Evidence:</h4>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Smelling perfume from across a room.</li>
+                            <li>The aroma of a baking cake spreading through the house.</li>
+                            <li>A drop of ink spreading through a glass of water.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 text-center relative overflow-hidden h-64">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase mb-4">Particle Model of Diffusion</h4>
+                    <svg viewBox="0 0 200 120" class="w-full h-full">
+                        <!-- Left Side: High Concentration -->
+                        <rect x="10" y="10" width="80" height="100" rx="10" fill="#ede9fe" stroke="#a78bfa" stroke-dasharray="2"/>
+                        <text x="50" y="120" text-anchor="middle" font-size="8" fill="#7c3aed" font-weight="bold">High Concentration</text>
+                        
+                        <!-- Right Side: Low Concentration -->
+                        <rect x="110" y="10" width="80" height="100" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="2"/>
+                        <text x="150" y="120" text-anchor="middle" font-size="8" fill="#64748b" font-weight="bold">Low Concentration</text>
+
+                        <!-- Particles -->
+                        <circle cx="25" cy="30" r="5" fill="#ef4444" class="particle-float" />
+                        <circle cx="45" cy="50" r="5" fill="#ef4444" class="particle-float" style="animation-delay: 1s" />
+                        <circle cx="30" cy="75" r="5" fill="#ef4444" class="particle-float" style="animation-delay: 2s" />
+                        <circle cx="65" cy="35" r="5" fill="#ef4444" class="particle-float" style="animation-delay: 0.5s" />
+                        <circle cx="60" cy="85" r="5" fill="#ef4444" class="particle-float" style="animation-delay: 1.5s" />
+                        
+                        <!-- Diffusion Arrow -->
+                        <path d="M95 60 L105 60" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                                <polygon points="0 0, 5 3.5, 0 7" fill="#7c3aed" />
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1.5: Interactive Simulation -->
+        <section class="card bg-slate-50">
+            <h2 class="text-3xl font-bold text-violet-900 mb-6 text-center">Interactive Particle Simulator</h2>
+            <p class="text-sm text-center text-slate-600 mb-8">Start with a high concentration of particles on the left. Click "Start Diffusion" to remove the barrier and watch them spread.</p>
+            
+            <div id="sim-container">
+                <div id="sim-divider"></div>
+                <canvas id="sim-canvas"></canvas>
+            </div>
+            
+            <div class="mt-6 flex flex-wrap justify-center gap-4">
+                <button onclick="startSim()" class="btn-action">Start Diffusion</button>
+                <button onclick="resetSim()" class="btn-action bg-slate-500 hover:bg-slate-600">Reset Simulator</button>
+            </div>
+        </section>
+
+        <!-- Section 2: Factors Affecting Rate -->
+        <section class="card bg-violet-50 border-2 border-violet-200">
+            <h2 class="text-3xl font-bold text-violet-900 mb-6">2. Factors of Diffusion</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="space-y-4">
+                    <p class="text-sm">The speed at which particles spread out is affected by several physical factors. A steeper <strong>concentration gradient</strong> results in a faster rate.</p>
+                    <div class="bg-white p-4 rounded-xl shadow-sm">
+                        <ul class="text-xs space-y-3">
+                            <li>🔥 <strong>Temperature:</strong> Higher heat gives particles more kinetic energy.</li>
+                            <li>📏 <strong>Surface Area:</strong> Larger areas allow more particles to pass through.</li>
+                            <li>📉 <strong>Gradient:</strong> A bigger difference between concentrations.</li>
+                            <li>🤏 <strong>Particle Size:</strong> Smaller particles move faster.</li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- Gradient Analogy -->
+                <div class="bg-white p-6 rounded-3xl border border-violet-100 text-center">
+                    <h4 class="text-[10px] font-bold text-slate-400 uppercase mb-4">Concentration Gradient Analogy</h4>
+                    <svg viewBox="0 0 200 100">
+                        <!-- Plane A (Steep) -->
+                        <path d="M20 20 L80 80 L20 80 Z" fill="#ede9fe" stroke="#7c3aed" />
+                        <circle cx="35" cy="35" r="4" fill="#ef4444" />
+                        <path d="M35 35 L50 50" stroke="#ef4444" stroke-width="1" marker-end="url(#arrowhead-red)"/>
+                        <text x="50" y="95" text-anchor="middle" font-size="8" font-weight="bold">Steep (Fast)</text>
+                        
+                        <!-- Plane B (Shallow) -->
+                        <path d="M120 60 L180 80 L120 80 Z" fill="#f1f5f9" stroke="#94a3b8" />
+                        <circle cx="135" cy="65" r="4" fill="#94a3b8" />
+                        <path d="M135 65 L145 68" stroke="#94a3b8" stroke-width="1" marker-end="url(#arrowhead-gray)"/>
+                        <text x="150" y="95" text-anchor="middle" font-size="8" font-weight="bold">Shallow (Slow)</text>
+                        
+                        <defs>
+                            <marker id="arrowhead-red" markerWidth="6" markerHeight="4" refX="0" refY="2" orient="auto">
+                                <polygon points="0 0, 3 2, 0 4" fill="#ef4444" />
+                            </marker>
+                            <marker id="arrowhead-gray" markerWidth="6" markerHeight="4" refX="0" refY="2" orient="auto">
+                                <polygon points="0 0, 3 2, 0 4" fill="#94a3b8" />
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Lab Investigation -->
+        <section class="card bg-slate-900 text-white border-none">
+            <h2 class="text-3xl font-bold text-violet-400 mb-4">3. Lab: KMnO<sub>4</sub> vs Temperature</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-8">
+                <div class="space-y-4">
+                    <p class="text-sm text-slate-300 italic">"Students investigated how temperature affected the time taken for purple crystals to completely diffuse in water."</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-[10px] text-slate-900 bg-white rounded-xl overflow-hidden text-center">
+                            <thead class="bg-violet-700 text-white">
+                                <tr><th class="p-2">Temp (°C)</th><th class="p-2">Time (s)</th><th class="p-2">Temp (°C)</th><th class="p-2">Time (s)</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="p-1 border">10</td><td class="p-1 border font-bold">400</td><td class="p-1 border">50</td><td class="p-1 border font-bold">160</td></tr>
+                                <tr><td class="p-1 border">20</td><td class="p-1 border font-bold">320</td><td class="p-1 border">60</td><td class="p-1 border font-bold">110</td></tr>
+                                <tr><td class="p-1 border">30</td><td class="p-1 border font-bold">280</td><td class="p-1 border">70</td><td class="p-1 border font-bold">90</td></tr>
+                                <tr><td class="p-1 border">40</td><td class="p-1 border font-bold">220</td><td class="p-1 border" colspan="2">...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Experiment Vector -->
+                    <div class="bg-white/5 p-4 rounded-2xl border border-white/10 text-center">
+                        <h4 class="text-[8px] font-bold text-violet-300 uppercase mb-2">Experimental Setup</h4>
+                        <svg viewBox="0 0 100 80" class="h-24 mx-auto">
+                            <rect x="30" y="20" width="40" height="50" rx="2" fill="white" fill-opacity="0.1" stroke="white" stroke-width="1.5"/>
+                            <rect x="30" y="45" width="40" height="25" fill="#a855f7" fill-opacity="0.6" />
+                            <circle cx="50" cy="65" r="2" fill="#7e22ce" />
+                            <text x="50" y="15" text-anchor="middle" font-size="5" fill="white">Beaker on 'X'</text>
+                            <path d="M40 75 L60 75" stroke="white" stroke-width="0.5" />
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- Line Graph Display -->
+                <div class="bg-white p-6 rounded-3xl relative h-64 border-l-4 border-b-4 border-slate-700 ml-4 mb-4">
+                    <div class="absolute -left-8 top-0 h-full flex flex-col justify-between text-[8px] font-bold text-slate-500 py-1">
+                        <span>450</span><span>300</span><span>150</span><span>0</span>
+                    </div>
+                    <div class="absolute -bottom-6 left-0 w-full flex justify-between text-[8px] font-bold text-slate-500 px-1">
+                        <span>0</span><span>20</span><span>40</span><span>60</span><span>80</span>
+                    </div>
+                    <div class="absolute -left-16 top-1/2 -rotate-90 text-[10px] text-slate-500 font-bold whitespace-nowrap">Time (s)</div>
+                    <div class="absolute -bottom-10 left-1/2 -translate-x-1/2 text-[10px] text-slate-500 font-bold whitespace-nowrap">Temperature (°C)</div>
+                    <svg id="lab-svg" viewBox="0 0 100 100" class="w-full h-full" preserveAspectRatio="none">
+                        <!-- Data: (10,400) (20,320) (30,280) (40,220) (50,160) (60,110) (70,90) -->
+                        <polyline points="12.5,11 25,28 37.5,37 50,51 62.5,64 75,75 87.5,80" fill="none" stroke="#7c3aed" stroke-width="2" />
+                        <!-- Points -->
+                        <circle cx="12.5" cy="11" r="1.5" fill="#7c3aed" /><circle cx="25" cy="28" r="1.5" fill="#7c3aed" />
+                        <circle cx="37.5" cy="37" r="1.5" fill="#7c3aed" /><circle cx="50" cy="51" r="1.5" fill="#7c3aed" />
+                        <circle cx="62.5" cy="64" r="1.5" fill="#7c3aed" /><circle cx="75" cy="75" r="1.5" fill="#7c3aed" />
+                        <circle cx="87.5" cy="80" r="1.5" fill="#7c3aed" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Lab Analysis Questions -->
+            <div class="space-y-6 pt-4 border-t border-slate-700">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <p class="text-sm font-bold mb-2">1. Independent Variable:</p>
+                        <div class="flex items-center">
+                            <input type="text" id="ans-iv" class="analysis-input w-full" placeholder="What was changed?">
+                            <span id="mark-iv" class="marker"></span>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold mb-2">2. Dependent Variable:</p>
+                        <div class="flex items-center">
+                            <input type="text" id="ans-dv" class="analysis-input w-full" placeholder="What was measured?">
+                            <span id="mark-dv" class="marker"></span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-sm font-bold mb-2">3. Explain the pattern in the results:</p>
+                    <div class="flex items-center">
+                        <textarea id="ans-pattern" class="analysis-input w-full h-12 py-1" placeholder="As temperature increases..."></textarea>
+                        <span id="mark-pattern" class="marker"></span>
+                    </div>
+                </div>
+                <button onclick="checkLab()" class="btn-action bg-violet-600">Mark Lab Work</button>
+                <div id="lab-suggested" class="hidden bg-white/5 p-4 rounded-xl border border-white/10 text-xs text-slate-300">
+                    <p class="font-bold text-violet-400 mb-1 uppercase">Suggested Answers:</p>
+                    <p><strong>1:</strong> Temperature.</p>
+                    <p><strong>2:</strong> Time taken for crystals to completely dissolve/diffuse.</p>
+                    <p><strong>3:</strong> As temperature increases, time taken decreases. This is because particles gain more kinetic energy from the heat, causing them to spread out more quickly.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Final Plenary -->
+        <section class="card bg-violet-900 text-white text-center">
+            <h2 class="text-3xl font-bold mb-8 text-violet-300 uppercase tracking-tighter">4. Plenary: Knowledge Check</h2>
+            <div class="bg-white/10 p-6 rounded-2xl border border-white/10 shadow-sm leading-relaxed text-sm mb-8 text-left">
+                <!-- Word Bank -->
+                <div class="mb-6 flex flex-wrap justify-center gap-2 text-[10px] font-bold text-violet-200">
+                    <span class="bg-violet-800 px-2 py-1 rounded">Size</span>
+                    <span class="bg-violet-800 px-2 py-1 rounded">Larger</span>
+                    <span class="bg-violet-800 px-2 py-1 rounded">Low</span>
+                    <span class="bg-violet-800 px-2 py-1 rounded">Quickly</span>
+                    <span class="bg-violet-800 px-2 py-1 rounded">Increases</span>
+                    <span class="bg-violet-800 px-2 py-1 rounded">High</span>
+                    <span class="bg-violet-800 px-2 py-1 rounded">Kinetic</span>
+                    <span class="bg-violet-800 px-2 py-1 rounded">Down</span>
+                </div>
+
+                Diffusion is the process by which particles move from a region 1. <input type="text" id="p1" class="cloze-input" placeholder="???"> concentration 
+                to a region of 2. <input type="text" id="p2" class="cloze-input" placeholder="???"> concentration. 
+                The particles move 3. <input type="text" id="p3" class="cloze-input" placeholder="???"> a concentration gradient. 
+                The rate is affected by temperature, surface area, and particle 4. <input type="text" id="p4" class="cloze-input" placeholder="???">. 
+                As temperature increases, the rate 5. <input type="text" id="p5" class="cloze-input" placeholder="???"> 
+                because particles gain 6. <input type="text" id="p6" class="cloze-input" placeholder="???"> energy to spread 
+                7. <input type="text" id="p7" class="cloze-input" placeholder="???">. 
+                The 8. <input type="text" id="p8" class="cloze-input" placeholder="???"> the surface area, the faster the rate.
+            </div>
+            <button onclick="checkPlenary()" class="btn-action bg-violet-500 text-violet-950 hover:bg-violet-400 px-12">Submit Summary</button>
+            <div id="plenary-score" class="mt-6 text-2xl font-bold text-violet-300"></div>
+        </section>
+
+    </div>
+
+    <footer class="py-12 bg-slate-100 text-center text-slate-400 text-xs uppercase tracking-widest border-t border-slate-200">
+        <p>© 2026 Chemistry Interactive Series - Diffusion Module</p>
+    </footer>
+
+    <script>
+        // Lab Marking
+        function checkLab() {
+            const mark = (id, keywords) => {
+                const val = document.getElementById('ans-' + id).value.toLowerCase();
+                const marker = document.getElementById('mark-' + id);
+                if (keywords.some(k => val.includes(k))) {
+                    marker.innerText = "✓";
+                    marker.style.color = "#4ade80";
+                    return 1;
+                } else {
+                    marker.innerText = "✗";
+                    marker.style.color = "#f87171";
+                    return 0;
+                }
+            };
+
+            mark('iv', ['temperature']);
+            mark('dv', ['time']);
+            mark('pattern', ['increase', 'decrease', 'energy', 'kinetic', 'fast']);
+
+            document.getElementById('lab-suggested').classList.remove('hidden');
+        }
+
+        // Plenary Marking
+        function checkPlenary() {
+            const answers = ['high', 'low', 'down', 'size', 'increases', 'kinetic', 'quickly', 'larger'];
+            let score = 0;
+            for(let i=1; i<=8; i++) {
+                const input = document.getElementById('p' + i);
+                if (input.value.trim().toLowerCase() === answers[i-1]) {
+                    input.style.color = "#10b981";
+                    score++;
+                } else {
+                    input.style.color = "#ef4444";
+                }
+            }
+            document.getElementById('plenary-score').innerText = `Final Score: ${score} / 8`;
+        }
+
+        // Particle Simulator Logic
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('sim-container');
+        let particles = [];
+        let barrierActive = true;
+        let animationId;
+
+        class Particle {
+            constructor(x, y, isRed) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 4;
+                this.vy = (Math.random() - 0.5) * 4;
+                this.radius = 4;
+                this.color = isRed ? '#ef4444' : '#6d28d9';
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.closePath();
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Bounce off walls
+                if (this.x < this.radius || this.x > canvas.width - this.radius) this.vx *= -1;
+                if (this.y < this.radius || this.y > canvas.height - this.radius) this.vy *= -1;
+
+                // Barrier collision
+                if (barrierActive) {
+                    const mid = canvas.width / 2;
+                    if (this.x > mid - this.radius - 5 && this.x < mid) this.vx = -Math.abs(this.vx);
+                }
+            }
+        }
+
+        function initSim() {
+            canvas.width = container.offsetWidth;
+            canvas.height = 300;
+            particles = [];
+            barrierActive = true;
+            container.classList.remove('sim-active');
+            
+            // Create 50 particles strictly on the left
+            for (let i = 0; i < 60; i++) {
+                particles.push(new Particle(
+                    Math.random() * (canvas.width / 2 - 20) + 10,
+                    Math.random() * (canvas.height - 20) + 10,
+                    true
+                ));
+            }
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function startSim() {
+            barrierActive = false;
+            container.classList.add('sim-active');
+        }
+
+        function resetSim() {
+            cancelAnimationFrame(animationId);
+            initSim();
+        }
+
+        window.addEventListener('load', initSim);
+        window.addEventListener('resize', () => {
+            cancelAnimationFrame(animationId);
+            initSim();
+        });
+    </script>
+</body>
+</html>
